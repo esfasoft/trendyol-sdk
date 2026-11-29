@@ -76,6 +76,15 @@ const bulunan = await trendyol.catalog.searchBrandsByName('Acme');
 
 Varsayılan olarak aynı süreçteki tüm istemciler aynı sayacı paylaşır, böylece aynı satıcı için iki istemci limiti iki kez harcamaz. Belgelenen limitin %90'ı kullanılır (`safetyFactor`). Birden çok süreç çalıştırıyorsanız bu oranı düşürün. Kapatmak için `rateLimit: false`.
 
+### İletişim
+
+Esfasoft Yazılım ve Teknoloji A.Ş. tarafından geliştirilir ve [Esenteg](https://esenteg.com.tr) içinde kullanılır.
+
+- Hata ve istekler: [GitHub Issues](https://github.com/esfasoft/trendyol-sdk/issues)
+- E-posta: [info@esfasoft.com.tr](mailto:info@esfasoft.com.tr)
+- Web: [esfasoft.com.tr](https://www.esfasoft.com.tr) · [esenteg.com.tr](https://esenteg.com.tr)
+- Güvenlik açığı: [SECURITY.md](SECURITY.md)
+
 ### Katkı
 
 Katkılar açık! Bkz. [CONTRIBUTING.md](CONTRIBUTING.md). Başlamak için `good first issue` etiketli işlere bakın.
@@ -146,6 +155,14 @@ const found = await trendyol.catalog.searchBrandsByName('Acme');
 ### Roadmap
 
 Typed helpers, one group at a time: ~~catalog (categories, attributes, brands)~~ (done) → products → price & inventory → orders / shipment packages → claims → questions → webhooks → finance.
+
+### Contact
+
+Built by Esfasoft Yazılım ve Teknoloji A.Ş. and used in production in [Esenteg](https://esenteg.com.tr).
+
+- Bugs and requests: [GitHub Issues](https://github.com/esfasoft/trendyol-sdk/issues)
+- Email: [info@esfasoft.com.tr](mailto:info@esfasoft.com.tr)
+- Web: [esfasoft.com.tr](https://www.esfasoft.com.tr) · [esenteg.com.tr](https://esenteg.com.tr)
 
 ### Contributing
 

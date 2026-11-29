@@ -4,7 +4,11 @@
   "description": "Typed TypeScript client for the Trendyol Seller (Partner) API: auth, rate limits, retries and typed errors.",
   "keywords": ["trendyol", "marketplace", "e-commerce", "pazaryeri", "seller-api", "turkey", "sdk"],
   "license": "MIT",
-  "author": "Esfasoft A.Ş.",
+  "author": {
+    "name": "Esfasoft Yazılım ve Teknoloji A.Ş.",
+    "email": "info@esfasoft.com.tr",
+    "url": "https://www.esfasoft.com.tr"
+  },
   "repository": { "type": "git", "url": "git+https://github.com/esfasoft/trendyol-sdk.git" },
   "bugs": { "url": "https://github.com/esfasoft/trendyol-sdk/issues" },
   "homepage": "https://github.com/esfasoft/trendyol-sdk#readme",
