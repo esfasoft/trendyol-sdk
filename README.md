@@ -29,7 +29,12 @@ npm install @esfasoft/trendyol
 ### Kullanım
 
 ```ts
-import { TrendyolClient, TrendyolApiError, getTrendyolBatchFailures } from '@esfasoft/trendyol';
+import {
+  TrendyolClient,
+  TrendyolApiError,
+  getTrendyolBatchFailures,
+  getTrendyolBatchItemResults,
+} from '@esfasoft/trendyol';
 
 const trendyol = new TrendyolClient({
   apiKey: process.env.TRENDYOL_API_KEY!,
@@ -39,14 +44,14 @@ const trendyol = new TrendyolClient({
   tier: '50000', // ürün listeleme limiti seviyeniz: 50000 | 75000 | 150000 | 500000 | unlimited
 });
 
-// Stok ve fiyat güncelleme
-const { batchRequestId } = await trendyol.post<{ batchRequestId: string }>(
-  `/integration/inventory/sellers/${trendyol.sellerId}/products/price-and-inventory`,
-  { items: [{ barcode: 'ABC123', quantity: 10, salePrice: 199.9, listPrice: 249.9 }] },
-);
+// Stok ve fiyat güncelleme (asenkron)
+const { batchRequestId } = await trendyol.inventory.update([
+  { barcode: 'ABC123', quantity: 10, salePrice: 199.9, listPrice: 249.9 },
+]);
 
 try {
-  await trendyol.get(`/integration/product/sellers/${trendyol.sellerId}/products/batch-requests/${batchRequestId}`);
+  const sonuc = await trendyol.products.waitForBatchRequest(batchRequestId);
+  for (const k of getTrendyolBatchItemResults(sonuc)) if (!k.ok) console.warn(k.barcode, k.reasons);
 } catch (err) {
   if (err instanceof TrendyolApiError && err.isUserAgentError) {
     // 556: entegrasyon adı panelle birebir aynı olmalı
@@ -113,6 +118,19 @@ for await (const icerik of trendyol.products.iterateApproved()) {
 ```
 
 Fiyat ve stok burada güncellenmez; onun için stok-fiyat servisi kullanılır.
+
+### Stok ve fiyat
+
+```ts
+// Tek istek: en çok 1000 satır. Geçersiz satır varsa (barkodsuz, negatif stok,
+// satış fiyatı > liste fiyatı) hiçbir şey gönderilmez.
+await trendyol.inventory.update([{ barcode: 'ABC-1', quantity: 5 }]);
+
+// Sınırsız sayıda satır: 1000'lik isteklere böler, her isteğin batchRequestId'sini döner
+const isler = await trendyol.inventory.updateAll(satirlar);
+```
+
+Fiyat içeren satırlarda barkod başına dakikada 30 istek sınırı gönderimden önce beklenir. Trendyol bu sınır aşılınca isteği kabul ediyor ama o barkodu iş sonucunda hatalı yazıyor. İş sonucu birkaç saat sonra silinir.
 
 ### İletişim
 
@@ -192,7 +210,7 @@ const found = await trendyol.catalog.searchBrandsByName('Acme');
 
 ### Roadmap
 
-Typed helpers, one group at a time: ~~catalog (categories, attributes, brands)~~ (done) → ~~products~~ (done) → price & inventory → orders / shipment packages → claims → questions → webhooks → finance.
+Typed helpers, one group at a time: ~~catalog (categories, attributes, brands)~~ (done) → ~~products~~ (done) → ~~price & inventory~~ (done) → orders / shipment packages → claims → questions → webhooks → finance.
 
 ### Products
 
@@ -217,6 +235,17 @@ const buybox = await trendyol.products.getBuyboxInfo(['ABC-1']);   // max 10 bar
 Iterators use offsets and then `nextPageToken`. If Trendyol stops at the 10 000 offset cap without a token, the iterator throws instead of silently returning a partial list; narrow the filter.
 
 Price and stock are not updated here; use the price & inventory endpoint.
+
+### Price & inventory
+
+```ts
+await trendyol.inventory.update([{ barcode: 'ABC-1', quantity: 5, salePrice: 99.9, listPrice: 120 }]); // max 1000
+const refs = await trendyol.inventory.updateAll(rows); // any count, split into 1000s, one batch id per request
+const result = await trendyol.products.waitForBatchRequest(refs[0]!.batchRequestId);
+const perBarcode = getTrendyolBatchItemResults(result); // [{ barcode, ok, reasons }]
+```
+
+Items are validated before anything is sent (barcode, whole non-negative quantity, positive prices, `salePrice <= listPrice`). Priced items wait for the 30/min per-barcode limit first: past it, Trendyol accepts the request but fails that barcode in the batch. Batch results are deleted by Trendyol after a few hours.
 
 ### Contact
 

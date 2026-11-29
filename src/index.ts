@@ -87,3 +87,11 @@ export {
   type TrendyolProductState,
   type TrendyolBuyboxInfo,
 } from './products.js';
+
+export {
+  TrendyolInventoryApi,
+  getTrendyolBatchItemResults,
+  TRENDYOL_PRICE_INVENTORY_MAX_ITEMS,
+  type TrendyolPriceInventoryItem,
+  type TrendyolBatchItemResult,
+} from './inventory.js';

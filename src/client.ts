@@ -1,4 +1,5 @@
 import { TrendyolCatalogApi } from './catalog.js';
+import { TrendyolInventoryApi } from './inventory.js';
 import { TrendyolProductsApi } from './products.js';
 import {
   TrendyolApiError,
@@ -155,6 +156,14 @@ export class TrendyolClient {
   get products(): TrendyolProductsApi {
     this.productsApi ??= new TrendyolProductsApi(this);
     return this.productsApi;
+  }
+
+  private inventoryApi: TrendyolInventoryApi | undefined;
+
+  /** Price & inventory (stock) updates. */
+  get inventory(): TrendyolInventoryApi {
+    this.inventoryApi ??= new TrendyolInventoryApi(this);
+    return this.inventoryApi;
   }
 
   /** Sends one request. `path` is relative to `baseUrl`, e.g. `/integration/product/brands`. */
