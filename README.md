@@ -132,6 +132,33 @@ const isler = await trendyol.inventory.updateAll(satirlar);
 
 Fiyat içeren satırlarda barkod başına dakikada 30 istek sınırı gönderimden önce beklenir. Trendyol bu sınır aşılınca isteği kabul ediyor ama o barkodu iş sonucunda hatalı yazıyor. İş sonucu birkaç saat sonra silinir.
 
+### Siparişler
+
+```ts
+// Tek sayfa (en çok 200). Tarih aralığı istek başına en çok 14 gün.
+const sayfa = await trendyol.orders.list({ status: 'Created', startDate: dun, endDate: new Date() });
+
+// Uzun aralık: 14 günlük pencerelere böler, sayfa sayfa gezer
+for await (const paket of trendyol.orders.iterate({ startDate: ucAyOnce })) { /* ... */ }
+
+// Son eşitlemeden beri değişenler (cursor ile)
+for await (const paket of trendyol.orders.iterateStream({ lastModifiedStartDate: sonEsitleme })) { /* ... */ }
+
+const paketler = await trendyol.orders.getByOrderNumber('10123456789'); // siparişin TÜM paketleri
+await trendyol.orders.markPicking(paket.id, paket.lines!.map((l) => ({ lineId: l.id, quantity: l.quantity })));
+await trendyol.orders.markInvoiced(paket.id, satirlar, 'FTR2026000001');
+await trendyol.orders.updateTrackingNumber(paket.id, 'TAKIPNO');   // yalnız Picking/Invoiced iken
+await trendyol.orders.changeCargoProvider(paket.id, 'YKMP');       // Created dahil açık her durumda
+await trendyol.orders.sendInvoiceLink({ packageId: paket.id, invoiceLink: 'https://...' });
+```
+
+Trendyol'un belgelemediği tuzaklar:
+
+- `orderDate` Türkiye saatini UTC gibi gönderir (3 saat ileri). Gerçek an için `parseTrendyolOrderDate(paket.orderDate)`. `packageHistories[].createdDate` gerçek UTC'dir.
+- `Awaiting` paketlerde takip numarası `0`, kargo firması `***` gelir. `trendyolTrackingNumber()` / `trendyolCargoProviderName()` bunları `null` yapar; maskeyi kaydederseniz gerçek değeri ezersiniz.
+- Takip numarası sayı olarak gelir; büyük değerler için string'e çevirin (`trendyolTrackingNumber` çevirir).
+- Bir sipariş birden çok pakete bölünebilir: paketi sıradan değil `id` ile seçin.
+
 ### Trendyol MCP'yi Claude ile kullanma
 
 Trendyol, Satıcı Paneli için bir **MCP sunucusu** (Model Context Protocol) açtı: satış, ürün, kampanya, komisyon, yorum, kargo ve mağaza performansı verilerini yapay zekâ asistanlarına açan 80 araç. Satıcı kendi Trendyol hesabıyla giriş yapar (OAuth); API anahtarı gerekmez. Bu paket o sunucuyu **Claude** ile (Claude Code, claude.ai, Claude API) ve kendi kodunuzdan kullanmanızı sağlar.
@@ -258,7 +285,7 @@ const found = await trendyol.catalog.searchBrandsByName('Acme');
 
 ### Roadmap
 
-Typed helpers, one group at a time: ~~catalog (categories, attributes, brands)~~ (done) → ~~products~~ (done) → ~~price & inventory~~ (done) → orders / shipment packages → claims → questions → webhooks → finance.
+Typed helpers, one group at a time: ~~catalog (categories, attributes, brands)~~ (done) → ~~products~~ (done) → ~~price & inventory~~ (done) → ~~orders / shipment packages~~ (done) → ~~Trendyol MCP + Claude~~ (done) → claims → questions → webhooks → finance.
 
 ### Products
 
@@ -294,6 +321,27 @@ const perBarcode = getTrendyolBatchItemResults(result); // [{ barcode, ok, reaso
 ```
 
 Items are validated before anything is sent (barcode, whole non-negative quantity, positive prices, `salePrice <= listPrice`). Priced items wait for the 30/min per-barcode limit first: past it, Trendyol accepts the request but fails that barcode in the batch. Batch results are deleted by Trendyol after a few hours.
+
+### Orders
+
+```ts
+const page = await trendyol.orders.list({ status: 'Created', startDate, endDate }); // max 200, max 14-day range
+for await (const pkg of trendyol.orders.iterate({ startDate: threeMonthsAgo })) {}  // splits into 14-day windows
+for await (const pkg of trendyol.orders.iterateStream({ lastModifiedStartDate })) {} // cursor, changes since last sync
+
+const packages = await trendyol.orders.getByOrderNumber('10123456789');            // every package of the order
+await trendyol.orders.markPicking(pkg.id, pkg.lines!.map((l) => ({ lineId: l.id, quantity: l.quantity })));
+await trendyol.orders.markInvoiced(pkg.id, lines, 'INV2026000001');
+await trendyol.orders.updateTrackingNumber(pkg.id, 'TRACKING');   // only while Picking / Invoiced
+await trendyol.orders.changeCargoProvider(pkg.id, 'YKMP');        // any open status, Created included
+await trendyol.orders.sendInvoiceLink({ packageId: pkg.id, invoiceLink: 'https://...' });
+```
+
+Undocumented quirks:
+
+- `orderDate` is Turkey local time sent as if it were UTC (3 hours ahead). Use `parseTrendyolOrderDate()`. `packageHistories[].createdDate` is real UTC.
+- `Awaiting` packages mask the tracking number as `0` and the carrier as `***`. `trendyolTrackingNumber()` / `trendyolCargoProviderName()` return `null` for them; storing the mask overwrites the real value later.
+- One order can be split into several packages: pick a package by `id`, never by position.
 
 ### Using Trendyol MCP with Claude
 

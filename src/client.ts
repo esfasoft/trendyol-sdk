@@ -1,5 +1,6 @@
 import { TrendyolCatalogApi } from './catalog.js';
 import { TrendyolInventoryApi } from './inventory.js';
+import { TrendyolOrdersApi } from './orders.js';
 import { TrendyolProductsApi } from './products.js';
 import {
   TrendyolApiError,
@@ -164,6 +165,14 @@ export class TrendyolClient {
   get inventory(): TrendyolInventoryApi {
     this.inventoryApi ??= new TrendyolInventoryApi(this);
     return this.inventoryApi;
+  }
+
+  private ordersApi: TrendyolOrdersApi | undefined;
+
+  /** Order (shipment package) endpoints: list, stream, Picking / Invoiced, tracking number, carrier, invoice link. */
+  get orders(): TrendyolOrdersApi {
+    this.ordersApi ??= new TrendyolOrdersApi(this);
+    return this.ordersApi;
   }
 
   /** Sends one request. `path` is relative to `baseUrl`, e.g. `/integration/product/brands`. */
