@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-11-30)
 
 - `TrendyolClient`: Basic auth, `User-Agent`, base/stage URL, timeouts, 429 retries with `Retry-After`.
 - Client-side rate limiting for Trendyol's grouped product limits (from 14 Sep 2026), by listing limit tier, plus the 30/min per-barcode price limit.

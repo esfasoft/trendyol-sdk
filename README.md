@@ -5,7 +5,7 @@ Trendyol Satıcı (Partner) API için tipli TypeScript istemcisi ve **Trendyol M
 
 [Türkçe](#türkçe) · [English](#english) · [Trendyol MCP + Claude](#trendyol-mcpyi-claude-ile-kullanma) · [Trendyol MCP with Claude](#using-trendyol-mcp-with-claude)
 
-> **Status:** early (`0.x`). The core client (auth, rate limits, retries, errors) is ready; endpoint helpers are being added group by group. You can already call any endpoint with `client.request`.
+> **Status:** early (`0.x`), on npm as `@esfasoft/trendyol`. The core client (auth, rate limits, retries, errors) is ready; endpoint helpers are being added group by group. You can already call any endpoint with `client.request`.
 
 ---
 
