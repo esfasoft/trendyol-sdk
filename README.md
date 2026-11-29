@@ -56,6 +56,22 @@ try {
 
 Test ortamı için `baseUrl: TRENDYOL_STAGE_BASE_URL` verin.
 
+### Katalog
+
+```ts
+// Kategori ağacı ve düz liste (yol + yaprak bilgisiyle)
+const kategoriler = await trendyol.catalog.getCategories();
+const yapraklar = kategoriler.filter((k) => k.leaf); // ürün yalnız yaprak kategoride açılır
+
+// Kategori özellikleri (v2) ve tüm değerleri (sayfaları kendisi gezer)
+const { categoryAttributes } = await trendyol.catalog.getCategoryAttributes(411);
+const renkler = await trendyol.catalog.getAllAttributeValues(411, 47);
+
+// Markalar
+const sayfa = await trendyol.catalog.getBrands({ page: 0, size: 1000 });
+const bulunan = await trendyol.catalog.searchBrandsByName('Acme');
+```
+
 ### Rate limit
 
 Varsayılan olarak aynı süreçteki tüm istemciler aynı sayacı paylaşır, böylece aynı satıcı için iki istemci limiti iki kez harcamaz. Belgelenen limitin %90'ı kullanılır (`safetyFactor`). Birden çok süreç çalıştırıyorsanız bu oranı düşürün. Kapatmak için `rateLimit: false`.
@@ -100,6 +116,20 @@ const brands = await trendyol.get('/integration/product/brands', { query: { page
 
 Use `baseUrl: TRENDYOL_STAGE_BASE_URL` for Trendyol's test environment.
 
+### Catalog
+
+```ts
+const categories = await trendyol.catalog.getCategories(); // flat, with path + leaf flag
+const tree = await trendyol.catalog.getCategoryTree();     // raw tree
+const { categoryAttributes } = await trendyol.catalog.getCategoryAttributes(411); // v2, no values
+const values = await trendyol.catalog.getAllAttributeValues(411, 47);            // all pages
+const page = await trendyol.catalog.getAttributeValues(411, 47, { page: 0, size: 1000 });
+const brands = await trendyol.catalog.getBrands({ page: 0, size: 1000 });
+const found = await trendyol.catalog.searchBrandsByName('Acme');
+```
+
+`flattenTrendyolCategories(tree)` is exported too.
+
 ### Options
 
 | Option | Default | |
@@ -115,7 +145,7 @@ Use `baseUrl: TRENDYOL_STAGE_BASE_URL` for Trendyol's test environment.
 
 ### Roadmap
 
-Typed helpers, one group at a time: catalog (categories, attributes, brands) → products → price & inventory → orders / shipment packages → claims → questions → webhooks → finance.
+Typed helpers, one group at a time: ~~catalog (categories, attributes, brands)~~ (done) → products → price & inventory → orders / shipment packages → claims → questions → webhooks → finance.
 
 ### Contributing
 

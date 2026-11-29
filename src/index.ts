@@ -39,3 +39,20 @@ export {
   type ThrottleOptions,
   type SleepFn,
 } from './rate-limit.js';
+
+export {
+  TrendyolCatalogApi,
+  flattenTrendyolCategories,
+  TRENDYOL_ATTRIBUTE_VALUES_MAX_PAGE_SIZE,
+  TRENDYOL_BRANDS_MAX_PAGE_SIZE,
+  type TrendyolCategory,
+  type TrendyolFlatCategory,
+  type TrendyolCategoryTreeResponse,
+  type TrendyolCategoryAttribute,
+  type TrendyolCategoryAttributesResponse,
+  type TrendyolAttributeValue,
+  type TrendyolAttributeValuesPage,
+  type TrendyolBrand,
+  type TrendyolBrandsPage,
+  type PageParams,
+} from './catalog.js';

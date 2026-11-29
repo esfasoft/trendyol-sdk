@@ -1,3 +1,4 @@
+import { TrendyolCatalogApi } from './catalog.js';
 import {
   TrendyolApiError,
   TrendyolNetworkError,
@@ -137,6 +138,14 @@ export class TrendyolClient {
             limiter: options.rateLimit?.limiter ?? defaultTrendyolLimiter,
             barcodeLimiter: options.rateLimit?.barcodeLimiter ?? defaultTrendyolBarcodeLimiter,
           };
+  }
+
+  private catalogApi: TrendyolCatalogApi | undefined;
+
+  /** Catalog endpoints: categories, category attributes, attribute values, brands. */
+  get catalog(): TrendyolCatalogApi {
+    this.catalogApi ??= new TrendyolCatalogApi(this);
+    return this.catalogApi;
   }
 
   /** Sends one request. `path` is relative to `baseUrl`, e.g. `/integration/product/brands`. */
