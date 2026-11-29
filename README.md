@@ -161,7 +161,7 @@ Trendyol'un belgelemediği tuzaklar:
 
 ### Trendyol MCP'yi Claude ile kullanma
 
-Trendyol, Satıcı Paneli için bir **MCP sunucusu** (Model Context Protocol) açtı: satış, ürün, kampanya, komisyon, yorum, kargo ve mağaza performansı verilerini yapay zekâ asistanlarına açan 80 araç. Satıcı kendi Trendyol hesabıyla giriş yapar (OAuth); API anahtarı gerekmez. Bu paket o sunucuyu **Claude** ile (Claude Code, claude.ai, Claude API) ve kendi kodunuzdan kullanmanızı sağlar.
+Trendyol, Satıcı Paneli için bir **MCP sunucusu** (Model Context Protocol) açtı: satış, ürün, kampanya, komisyon, yorum, kargo ve mağaza performansı verilerini yapay zekâ asistanlarına açan 80'den fazla araç (yazarken 82). Satıcı kendi Trendyol hesabıyla giriş yapar (OAuth); API anahtarı gerekmez. Bu paket o sunucuyu **Claude** ile (Claude Code, claude.ai, Claude API) ve kendi kodunuzdan kullanmanızı sağlar.
 
 **Claude Code** (terminalde, en kısa yol):
 
@@ -345,7 +345,7 @@ Undocumented quirks:
 
 ### Using Trendyol MCP with Claude
 
-Trendyol runs an **MCP server** (Model Context Protocol) for Seller Center: 80 tools that expose sales, products, campaigns, commissions, reviews, shipments and store performance to AI assistants. The seller signs in with their own Trendyol account (OAuth); no API key needed. This package lets you use it with **Claude** (Claude Code, claude.ai, the Claude API) and from your own code.
+Trendyol runs an **MCP server** (Model Context Protocol) for Seller Center: 80+ tools (82 at the time of writing) that expose sales, products, campaigns, commissions, reviews, shipments and store performance to AI assistants. The seller signs in with their own Trendyol account (OAuth); no API key needed. This package lets you use it with **Claude** (Claude Code, claude.ai, the Claude API) and from your own code.
 
 **Claude Code:**
 
