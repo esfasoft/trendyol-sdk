@@ -1,0 +1,128 @@
+# @esfasoft/trendyol
+
+Typed TypeScript client for the **Trendyol Seller (Partner) API**.
+Trendyol Satıcı (Partner) API için tipli TypeScript istemcisi.
+
+[Türkçe](#türkçe) · [English](#english)
+
+> **Status:** early (`0.x`). The core client (auth, rate limits, retries, errors) is ready; endpoint helpers are being added group by group. You can already call any endpoint with `client.request`.
+
+---
+
+## Türkçe
+
+### Neden?
+
+- **Ek bağımlılık yok:** Node'un kendi `fetch`'i ile çalışır.
+- **Doğru kimlik doğrulama:** Basic auth ve Trendyol'un zorunlu tuttuğu `User-Agent` (`{satıcıId} - {entegrasyon adı}`) otomatik eklenir.
+- **Rate limit hazır:** 14 Eylül 2026'dan beri geçerli **servis grubu limitleri** (ürün okuma, ürün yazma, stok-fiyat) ürün listeleme limiti seviyenize göre uygulanır. Fiyat güncellemede barkod başına dakikada 30 istek sınırı da gözetilir.
+- **429 yönetimi:** `Retry-After` başlığına uyarak sınırlı sayıda yeniden dener.
+- **Anlaşılır hatalar:** `TrendyolApiError` (durum kodu, gövde, Trendyol'un hata mesajı), `TrendyolRateLimitError`, `TrendyolTimeoutError`, `TrendyolNetworkError`.
+- ESM ve CommonJS, tam TypeScript tipleri. Node 18.17+.
+
+### Kurulum
+
+```bash
+npm install @esfasoft/trendyol
+```
+
+### Kullanım
+
+```ts
+import { TrendyolClient, TrendyolApiError } from '@esfasoft/trendyol';
+
+const trendyol = new TrendyolClient({
+  apiKey: process.env.TRENDYOL_API_KEY!,
+  apiSecret: process.env.TRENDYOL_API_SECRET!,
+  sellerId: process.env.TRENDYOL_SELLER_ID!,
+  integrationName: 'SelfIntegration', // satıcı panelindeki entegrasyon adı
+  tier: '50000', // ürün listeleme limiti seviyeniz: 50000 | 75000 | 150000 | 500000 | unlimited
+});
+
+// Stok ve fiyat güncelleme
+const { batchRequestId } = await trendyol.post<{ batchRequestId: string }>(
+  `/integration/inventory/sellers/${trendyol.sellerId}/products/price-and-inventory`,
+  { items: [{ barcode: 'ABC123', quantity: 10, salePrice: 199.9, listPrice: 249.9 }] },
+);
+
+try {
+  await trendyol.get(`/integration/product/sellers/${trendyol.sellerId}/products/batch-requests/${batchRequestId}`);
+} catch (err) {
+  if (err instanceof TrendyolApiError && err.isUserAgentError) {
+    // 556: entegrasyon adı panelle birebir aynı olmalı
+  }
+}
+```
+
+Test ortamı için `baseUrl: TRENDYOL_STAGE_BASE_URL` verin.
+
+### Rate limit
+
+Varsayılan olarak aynı süreçteki tüm istemciler aynı sayacı paylaşır, böylece aynı satıcı için iki istemci limiti iki kez harcamaz. Belgelenen limitin %90'ı kullanılır (`safetyFactor`). Birden çok süreç çalıştırıyorsanız bu oranı düşürün. Kapatmak için `rateLimit: false`.
+
+### Katkı
+
+Katkılar açık! Bkz. [CONTRIBUTING.md](CONTRIBUTING.md). Başlamak için `good first issue` etiketli işlere bakın.
+
+---
+
+## English
+
+### Why
+
+- **Zero runtime dependencies:** uses Node's built-in `fetch`.
+- **Correct auth:** Basic auth plus the `User-Agent` Trendyol requires (`{sellerId} - {integration name}`).
+- **Rate limits built in:** the **service-group limits** in force since 14 September 2026 (product read, product write, inventory & price) are applied by your listing limit tier, plus the 30 requests/min per-barcode price limit.
+- **429 handling:** bounded retries that honour `Retry-After`.
+- **Clear errors:** `TrendyolApiError` (status, body, Trendyol's message), `TrendyolRateLimitError`, `TrendyolTimeoutError`, `TrendyolNetworkError`.
+- ESM and CommonJS, full TypeScript types. Node 18.17+.
+
+### Install
+
+```bash
+npm install @esfasoft/trendyol
+```
+
+### Usage
+
+```ts
+import { TrendyolClient } from '@esfasoft/trendyol';
+
+const trendyol = new TrendyolClient({
+  apiKey: process.env.TRENDYOL_API_KEY!,
+  apiSecret: process.env.TRENDYOL_API_SECRET!,
+  sellerId: process.env.TRENDYOL_SELLER_ID!,
+  tier: '50000',
+});
+
+const brands = await trendyol.get('/integration/product/brands', { query: { page: 0, size: 100 } });
+```
+
+Use `baseUrl: TRENDYOL_STAGE_BASE_URL` for Trendyol's test environment.
+
+### Options
+
+| Option | Default | |
+|---|---|---|
+| `integrationName` | `SelfIntegration` | Part of the `User-Agent`; must match the seller panel |
+| `baseUrl` | `https://apigw.trendyol.com` | |
+| `tier` | `50000` | Listing limit tier for product rate limits |
+| `timeoutMs` | `30000` | Per request |
+| `max429Retries` | `2` | |
+| `rateLimit` | `{ safetyFactor: 0.9, maxWaitMs: 65000 }` | `false` disables it |
+| `fetch` | global `fetch` | |
+| `logger` | none | `{ warn, debug? }` |
+
+### Roadmap
+
+Typed helpers, one group at a time: catalog (categories, attributes, brands) → products → price & inventory → orders / shipment packages → claims → questions → webhooks → finance.
+
+### Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
+
+Not affiliated with or endorsed by Trendyol.
+
+## License
+
+MIT © Esfasoft A.Ş.

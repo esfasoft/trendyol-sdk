@@ -1,0 +1,36 @@
+{
+  "name": "@esfasoft/trendyol",
+  "version": "0.0.0",
+  "description": "Typed TypeScript client for the Trendyol Seller (Partner) API: auth, rate limits, retries and typed errors.",
+  "keywords": ["trendyol", "marketplace", "e-commerce", "pazaryeri", "seller-api", "turkey", "sdk"],
+  "license": "MIT",
+  "author": "Esfasoft A.Ş.",
+  "repository": { "type": "git", "url": "git+https://github.com/esfasoft/trendyol-sdk.git" },
+  "bugs": { "url": "https://github.com/esfasoft/trendyol-sdk/issues" },
+  "homepage": "https://github.com/esfasoft/trendyol-sdk#readme",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "sideEffects": false,
+  "engines": { "node": ">=18.17" },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
