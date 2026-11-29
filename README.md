@@ -1,9 +1,9 @@
 # @esfasoft/trendyol
 
-Typed TypeScript client for the **Trendyol Seller (Partner) API**.
-Trendyol Satıcı (Partner) API için tipli TypeScript istemcisi.
+Typed TypeScript client for the **Trendyol Seller (Partner) API**, and the first client for **Trendyol's Seller MCP server**: use Trendyol with **Claude** (Claude Code, claude.ai, Claude API).
+Trendyol Satıcı (Partner) API için tipli TypeScript istemcisi ve **Trendyol MCP**'yi **Claude** ile kullanmak için hazır araçlar.
 
-[Türkçe](#türkçe) · [English](#english)
+[Türkçe](#türkçe) · [English](#english) · [Trendyol MCP + Claude](#trendyol-mcpyi-claude-ile-kullanma) · [Trendyol MCP with Claude](#using-trendyol-mcp-with-claude)
 
 > **Status:** early (`0.x`). The core client (auth, rate limits, retries, errors) is ready; endpoint helpers are being added group by group. You can already call any endpoint with `client.request`.
 
@@ -132,6 +132,54 @@ const isler = await trendyol.inventory.updateAll(satirlar);
 
 Fiyat içeren satırlarda barkod başına dakikada 30 istek sınırı gönderimden önce beklenir. Trendyol bu sınır aşılınca isteği kabul ediyor ama o barkodu iş sonucunda hatalı yazıyor. İş sonucu birkaç saat sonra silinir.
 
+### Trendyol MCP'yi Claude ile kullanma
+
+Trendyol, Satıcı Paneli için bir **MCP sunucusu** (Model Context Protocol) açtı: satış, ürün, kampanya, komisyon, yorum, kargo ve mağaza performansı verilerini yapay zekâ asistanlarına açan 80 araç. Satıcı kendi Trendyol hesabıyla giriş yapar (OAuth); API anahtarı gerekmez. Bu paket o sunucuyu **Claude** ile (Claude Code, claude.ai, Claude API) ve kendi kodunuzdan kullanmanızı sağlar.
+
+**Claude Code** (terminalde, en kısa yol):
+
+```bash
+claude mcp add --transport http trendyol https://seller-mcp-federation-gw.trendyol.com/mcp
+```
+
+Ardından Claude Code'da `/mcp` yazın, `trendyol` sunucusunu seçip **Authenticate** deyin, tarayıcıda Trendyol satıcı hesabınızla giriş yapın. Sonra doğrudan sorun: "Geçen hafta en çok satan 10 ürünüm hangisi?", "Komisyonu düşen kampanyalara hangi ürünlerim girebilir?". İlk giriş bazen hata verir, tekrar deneyince geçer.
+
+**claude.ai:** Ayarlar › Bağlayıcılar › Özel bağlayıcı ekle, adres olarak `https://seller-mcp-federation-gw.trendyol.com/mcp` girin ve Trendyol ile bağlanın.
+
+**Claude API** (kendi uygulamanızda Claude'a Trendyol verisini sordurun):
+
+```ts
+import Anthropic from '@anthropic-ai/sdk';
+import { CLAUDE_MCP_CLIENT_BETA, trendyolMcpForClaude } from '@esfasoft/trendyol/mcp';
+
+const claude = new Anthropic();
+const msg = await claude.beta.messages.create({
+  model: 'claude-opus-5-5',
+  max_tokens: 4096,
+  betas: [CLAUDE_MCP_CLIENT_BETA],
+  ...trendyolMcpForClaude({ accessToken }), // mcp_servers + tools (yalnız okuma araçları)
+  messages: [{ role: 'user', content: 'Son 30 günde iade oranı en yüksek 5 ürünüm ve nedenleri?' }],
+});
+```
+
+**Kod ile, yapay zekâ olmadan** (raporlama, gece işleri):
+
+```ts
+import { TrendyolMcpClient } from '@esfasoft/trendyol/mcp';
+
+const mcp = new TrendyolMcpClient({ accessToken });
+const araclar = await mcp.listTools();
+const oturum = await mcp.callTool('getSessionInfo');
+```
+
+**Giriş (token alma):** `npx -p @esfasoft/trendyol trendyol-mcp login` tarayıcıda Trendyol girişini açar, token'ı `~/.config/trendyol-mcp/token.json` dosyasına (izin 600) yazar. Sunucuda tarayıcı yoksa `--paste`: girişten sonra açılan `127.0.0.1` adresini kopyalayıp yapıştırırsınız. Kendi uygulamanızda aynı akış: `createTrendyolMcpAuthorization()` ile adres, `completeTrendyolMcpAuthorization()` ile token. Diğer komutlar: `status`, `tools`, `call <araç> '{...}'`, `claude-code`.
+
+Bilinmesi gerekenler (Trendyol bunları belgelemiyor, ölçtük):
+
+- Token yaklaşık **7 gün** geçerli, **yenileme (refresh) yok**: süre dolunca satıcı tekrar giriş yapar. `trendyolMcpTokenExpiresSoon()` son 24 saati bildirir.
+- Kendi istemcinizde yönlendirme adresi yalnız `http://127.0.0.1:<port>/callback` (veya `localhost`) olabilir.
+- **Yazan 4 araç** var: `updateSellerProductPrice`, `updateSellerProductStock`, `updateSellerProductArchiveStatus`, `createBrand`. Paket bunları varsayılan olarak **kapalı** tutar (`allowWriteTools: true` ile açılır). Fiyat ve stok değişikliği geri alınamaz; toplu iş için stok-fiyat servisi (`client.inventory`) daha uygundur.
+
 ### İletişim
 
 Esfasoft Yazılım ve Teknoloji A.Ş. tarafından geliştirilir ve [Esenteg](https://esenteg.com.tr) içinde kullanılır.
@@ -246,6 +294,54 @@ const perBarcode = getTrendyolBatchItemResults(result); // [{ barcode, ok, reaso
 ```
 
 Items are validated before anything is sent (barcode, whole non-negative quantity, positive prices, `salePrice <= listPrice`). Priced items wait for the 30/min per-barcode limit first: past it, Trendyol accepts the request but fails that barcode in the batch. Batch results are deleted by Trendyol after a few hours.
+
+### Using Trendyol MCP with Claude
+
+Trendyol runs an **MCP server** (Model Context Protocol) for Seller Center: 80 tools that expose sales, products, campaigns, commissions, reviews, shipments and store performance to AI assistants. The seller signs in with their own Trendyol account (OAuth); no API key needed. This package lets you use it with **Claude** (Claude Code, claude.ai, the Claude API) and from your own code.
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport http trendyol https://seller-mcp-federation-gw.trendyol.com/mcp
+```
+
+Then run `/mcp` in Claude Code, pick `trendyol`, choose **Authenticate** and sign in with your Trendyol seller account. Ask away: "Which 10 products sold most last week?". The first sign-in sometimes fails; retry.
+
+**claude.ai:** Settings › Connectors › Add custom connector, URL `https://seller-mcp-federation-gw.trendyol.com/mcp`, connect with Trendyol.
+
+**Claude API:**
+
+```ts
+import Anthropic from '@anthropic-ai/sdk';
+import { CLAUDE_MCP_CLIENT_BETA, trendyolMcpForClaude } from '@esfasoft/trendyol/mcp';
+
+const claude = new Anthropic();
+const msg = await claude.beta.messages.create({
+  model: 'claude-opus-5-5',
+  max_tokens: 4096,
+  betas: [CLAUDE_MCP_CLIENT_BETA],
+  ...trendyolMcpForClaude({ accessToken }), // mcp_servers + tools (read-only allowlist)
+  messages: [{ role: 'user', content: 'Which 5 products had the highest return rate in the last 30 days, and why?' }],
+});
+```
+
+**Plain code, no LLM:**
+
+```ts
+import { TrendyolMcpClient } from '@esfasoft/trendyol/mcp';
+
+const mcp = new TrendyolMcpClient({ accessToken });
+const tools = await mcp.listTools();
+const session = await mcp.callTool('getSessionInfo');
+```
+
+**Getting a token:** `npx -p @esfasoft/trendyol trendyol-mcp login` opens the Trendyol sign-in and stores the token in `~/.config/trendyol-mcp/token.json` (mode 600). On a headless server use `--paste` and paste the `127.0.0.1` address the browser lands on. In your own app: `createTrendyolMcpAuthorization()` for the URL, `completeTrendyolMcpAuthorization()` for the token (OAuth 2.1, dynamic client registration, PKCE S256). Other commands: `status`, `tools`, `call <tool> '{...}'`, `claude-code`.
+
+Good to know (not documented by Trendyol, measured):
+
+- Tokens last about **7 days** and there is **no refresh token**; the seller signs in again. `trendyolMcpTokenExpiresSoon()` flags the last 24 hours.
+- For your own client the redirect URI must be `http://127.0.0.1:<port>/callback` (or `localhost`).
+- **4 write tools**: `updateSellerProductPrice`, `updateSellerProductStock`, `updateSellerProductArchiveStatus`, `createBrand`. They are **off by default** here (`allowWriteTools: true` turns them on). Price and stock changes cannot be undone; for bulk work prefer the price & inventory endpoint (`client.inventory`).
 
 ### Contact
 

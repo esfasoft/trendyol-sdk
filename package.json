@@ -1,16 +1,39 @@
 {
   "name": "@esfasoft/trendyol",
   "version": "0.0.0",
-  "description": "Typed TypeScript client for the Trendyol Seller (Partner) API: auth, rate limits, retries and typed errors.",
-  "keywords": ["trendyol", "marketplace", "e-commerce", "pazaryeri", "seller-api", "turkey", "sdk"],
+  "description": "Typed TypeScript client for the Trendyol Seller (Partner) API, plus a Trendyol Seller MCP client to use Trendyol with Claude (Claude Code, claude.ai, Claude API): OAuth sign-in, rate limits, retries, typed errors.",
+  "keywords": [
+    "trendyol",
+    "trendyol-api",
+    "trendyol-mcp",
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "claude-code",
+    "claude-ai",
+    "anthropic",
+    "ai",
+    "ai-agent",
+    "marketplace",
+    "e-commerce",
+    "pazaryeri",
+    "seller-api",
+    "turkey",
+    "sdk"
+  ],
   "license": "MIT",
   "author": {
     "name": "Esfasoft Yazılım ve Teknoloji A.Ş.",
     "email": "info@esfasoft.com.tr",
     "url": "https://www.esfasoft.com.tr"
   },
-  "repository": { "type": "git", "url": "git+https://github.com/esfasoft/trendyol-sdk.git" },
-  "bugs": { "url": "https://github.com/esfasoft/trendyol-sdk/issues" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/esfasoft/trendyol-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/esfasoft/trendyol-sdk/issues"
+  },
   "homepage": "https://github.com/esfasoft/trendyol-sdk#readme",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -18,15 +41,37 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./mcp": {
+      "import": {
+        "types": "./dist/mcp/index.d.ts",
+        "default": "./dist/mcp/index.js"
+      },
+      "require": {
+        "types": "./dist/mcp/index.d.cts",
+        "default": "./dist/mcp/index.cjs"
+      }
     }
   },
-  "files": ["dist", "README.md", "LICENSE"],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "sideEffects": false,
-  "engines": { "node": ">=18.17" },
+  "engines": {
+    "node": ">=18.17"
+  },
   "scripts": {
-    "build": "tsup",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
@@ -36,5 +81,8 @@
     "tsup": "^8.3.0",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0"
+  },
+  "bin": {
+    "trendyol-mcp": "./dist/cli/trendyol-mcp.js"
   }
 }
