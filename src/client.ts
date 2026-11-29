@@ -1,4 +1,5 @@
 import { TrendyolCatalogApi } from './catalog.js';
+import { TrendyolProductsApi } from './products.js';
 import {
   TrendyolApiError,
   TrendyolNetworkError,
@@ -146,6 +147,14 @@ export class TrendyolClient {
   get catalog(): TrendyolCatalogApi {
     this.catalogApi ??= new TrendyolCatalogApi(this);
     return this.catalogApi;
+  }
+
+  private productsApi: TrendyolProductsApi | undefined;
+
+  /** Product endpoints: create, bulk updates, archive, delete, filters, batch results, buybox. */
+  get products(): TrendyolProductsApi {
+    this.productsApi ??= new TrendyolProductsApi(this);
+    return this.productsApi;
   }
 
   /** Sends one request. `path` is relative to `baseUrl`, e.g. `/integration/product/brands`. */

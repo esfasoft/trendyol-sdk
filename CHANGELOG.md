@@ -6,3 +6,4 @@
 - Client-side rate limiting for Trendyol's grouped product limits (from 14 Sep 2026), by listing limit tier, plus the 30/min per-barcode price limit.
 - Typed errors: `TrendyolApiError`, `TrendyolRateLimitError`, `TrendyolTimeoutError`, `TrendyolNetworkError`.
 - Catalog helpers (`client.catalog`): category tree + `flattenTrendyolCategories`, v2 category attributes, attribute values (one page or all pages), brand list and brand search by name.
+- Product helpers (`client.products`, v2): create, unapproved / content / variant / delivery-info bulk updates, archive, delete, approved and unapproved filters with async iterators, product state by barcode (`null` on 404), batch request result + `waitForBatchRequest` + `getTrendyolBatchFailures`, buybox information.

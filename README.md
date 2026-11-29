@@ -29,7 +29,7 @@ npm install @esfasoft/trendyol
 ### Kullanım
 
 ```ts
-import { TrendyolClient, TrendyolApiError } from '@esfasoft/trendyol';
+import { TrendyolClient, TrendyolApiError, getTrendyolBatchFailures } from '@esfasoft/trendyol';
 
 const trendyol = new TrendyolClient({
   apiKey: process.env.TRENDYOL_API_KEY!,
@@ -75,6 +75,44 @@ const bulunan = await trendyol.catalog.searchBrandsByName('Acme');
 ### Rate limit
 
 Varsayılan olarak aynı süreçteki tüm istemciler aynı sayacı paylaşır, böylece aynı satıcı için iki istemci limiti iki kez harcamaz. Belgelenen limitin %90'ı kullanılır (`safetyFactor`). Birden çok süreç çalıştırıyorsanız bu oranı düşürün. Kapatmak için `rateLimit: false`.
+
+### Ürünler
+
+```ts
+// Ürün açma (asenkron): batchRequestId döner
+const { batchRequestId } = await trendyol.products.create([
+  {
+    barcode: 'ABC-1', stockCode: 'ABC-1', productMainId: 'MODEL-1',
+    title: 'Ürün adı', description: 'Açıklama', brandId: 7, categoryId: 411,
+    quantity: 10, listPrice: 249.9, salePrice: 199.9, vatRate: 20, dimensionalWeight: 1,
+    images: [{ url: 'https://ornek.com/1.jpg' }],
+    attributes: [{ attributeId: 47, attributeValueId: 1 }],
+  },
+]);
+
+// Sonucu bekle; parti COMPLETED olsa da tek tek kalemler FAILED olabilir
+const sonuc = await trendyol.products.waitForBatchRequest(batchRequestId);
+for (const hata of getTrendyolBatchFailures(sonuc)) console.warn(hata.barcode, hata.reasons);
+
+// Güncelleme onay durumuna göre ayrılır
+const durum = await trendyol.products.getByBarcode('ABC-1'); // yoksa null
+if (!durum?.approved) await trendyol.products.updateUnapproved([{ barcode: 'ABC-1', title: 'Yeni ad' }]);
+else {
+  await trendyol.products.updateContent([{ contentId: durum.contentId!, title: 'Yeni ad' }]);
+  await trendyol.products.updateVariants([{ barcode: 'ABC-1', vatRate: 10 }]);
+}
+
+// Arşiv (geri alınabilir) ve silme
+await trendyol.products.setArchived([{ barcode: 'ABC-1', archived: true }]);
+await trendyol.products.delete(['ABC-1']);
+
+// Tüm onaylı ürünleri gez (sayfa ve nextPageToken kendiliğinden)
+for await (const icerik of trendyol.products.iterateApproved()) {
+  for (const v of icerik.variants ?? []) console.log(v.barcode, v.price?.salePrice);
+}
+```
+
+Fiyat ve stok burada güncellenmez; onun için stok-fiyat servisi kullanılır.
 
 ### İletişim
 
@@ -154,7 +192,31 @@ const found = await trendyol.catalog.searchBrandsByName('Acme');
 
 ### Roadmap
 
-Typed helpers, one group at a time: ~~catalog (categories, attributes, brands)~~ (done) → products → price & inventory → orders / shipment packages → claims → questions → webhooks → finance.
+Typed helpers, one group at a time: ~~catalog (categories, attributes, brands)~~ (done) → ~~products~~ (done) → price & inventory → orders / shipment packages → claims → questions → webhooks → finance.
+
+### Products
+
+```ts
+const { batchRequestId } = await trendyol.products.create([item]);   // async, max 1000 items
+const result = await trendyol.products.waitForBatchRequest(batchRequestId);
+const failed = getTrendyolBatchFailures(result);                      // items can fail in a COMPLETED batch
+
+const state = await trendyol.products.getByBarcode('ABC-1');          // null when not on Trendyol
+await trendyol.products.updateUnapproved([...]);   // pending / rejected products, all fields
+await trendyol.products.updateContent([...]);      // approved: title, description, images, attributes (by contentId)
+await trendyol.products.updateVariants([...]);     // approved: per-barcode fields
+await trendyol.products.updateDeliveryInfo([...]); // approved: delivery options, max 500
+await trendyol.products.setArchived([{ barcode: 'ABC-1', archived: true }]);
+await trendyol.products.delete(['ABC-1']);
+
+const page = await trendyol.products.getApproved({ size: 100, barcode: 'ABC-1' }); // grouped by content
+for await (const row of trendyol.products.iterateUnapproved()) { /* ... */ }
+const buybox = await trendyol.products.getBuyboxInfo(['ABC-1']);   // max 10 barcodes
+```
+
+Iterators use offsets and then `nextPageToken`. If Trendyol stops at the 10 000 offset cap without a token, the iterator throws instead of silently returning a partial list; narrow the filter.
+
+Price and stock are not updated here; use the price & inventory endpoint.
 
 ### Contact
 
