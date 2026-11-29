@@ -1,6 +1,6 @@
 {
   "name": "@esfasoft/trendyol",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Typed TypeScript client for the Trendyol Seller (Partner) API, plus a Trendyol Seller MCP client to use Trendyol with Claude (Claude Code, claude.ai, Claude API): OAuth sign-in, rate limits, retries, typed errors.",
   "keywords": [
     "trendyol",
@@ -63,6 +63,7 @@
   },
   "files": [
     "dist",
+    "!dist/**/*.map",
     "README.md",
     "LICENSE"
   ],
@@ -83,6 +84,9 @@
     "vitest": "^2.1.0"
   },
   "bin": {
-    "trendyol-mcp": "./dist/cli/trendyol-mcp.js"
+    "trendyol-mcp": "dist/cli/trendyol-mcp.js"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
